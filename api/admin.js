@@ -16,10 +16,10 @@ module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   const pass = process.env.ADMIN_PASSWORD;
-  if (!pass) return res.status(500).json({ error: 'Vercel 환경변수에 ADMIN_PASSWORD를 넣고 Redeploy 해 주세요.' });
+  if (!pass) return res.status(500).json({ error: '관리자 비밀번호가 아직 설정되지 않았어요.' });
   let given = ''; try { given = decodeURIComponent(req.headers['x-admin-password'] || ''); } catch {} // 화면에서 encodeURIComponent로 보낸다
   if (!same(given, pass)) return res.status(401).json({ error: '비밀번호가 맞지 않아요.' });
-  if (!SB_URL || !SB_KEY) return res.status(500).json({ error: 'Supabase 연결 정보가 없어요.' });
+  if (!SB_URL || !SB_KEY) return res.status(500).json({ error: '문의 저장소가 연결되지 않았어요.' });
 
   if (req.method === 'GET') {
     const r = await fetch(`${SB_URL}/rest/v1/inquiries?select=*&order=created_at.desc&limit=500`, { headers: sbHeaders() });
