@@ -8,8 +8,8 @@ const sbHeaders = () => ({
 });
 
 module.exports = async (req, res) => {
-  if (req.method !== 'POST') return res.status(405).json({ error: '잘못된 요청이에요.' });
-  if (!SB_URL || !SB_KEY) return res.status(500).json({ error: '지금은 신청을 받을 수 없어요. 잠시 뒤 다시 시도해 주세요.' });
+  if (req.method !== 'POST') return res.status(405).json({ error: 'POST만 가능해요' });
+  if (!SB_URL || !SB_KEY) return res.status(500).json({ error: 'Supabase 연결 정보가 없어요. Vercel Storage 연결 후 다시 배포해 주세요.' });
   let b = req.body || {};
   if (typeof b === 'string') { try { b = JSON.parse(b); } catch { b = {}; } }
   if (b.website) return res.status(200).json({ ok: true }); // 스팸 함정 칸(사람에게는 안 보임)
