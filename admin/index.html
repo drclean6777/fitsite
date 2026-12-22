@@ -6,29 +6,49 @@
 <meta name="robots" content="noindex, nofollow">
 <title>문의함</title>
 <style>
+:root{--ink:#292524;--muted:#625B57;--coral:#FFB7B2;--red:#9B2C2C;--line:#D6D3D1}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:#FDFCF8;color:#292524;font:1.0625rem/1.6 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
-main{max-width:44rem;margin:auto;padding:1.5rem 1.25rem 4rem}
-h1{margin:0;font-size:1.6rem}
-button,input{font:inherit;color:inherit;min-height:3rem;border-radius:.7rem;border:2px solid #292524;background:#fff;padding:.5rem 1rem}
-button{cursor:pointer;font-weight:600}
-:focus-visible{outline:3px solid #292524;outline-offset:3px}
-form{display:grid;gap:.75rem;margin-top:15vh}
-.main{background:#FFB7B2;border-color:#FFB7B2;color:#292524}
+body{margin:0;background:#FDFCF8;color:var(--ink);font:1.0625rem/1.6 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:46rem;margin:auto;padding:1.25rem 1.25rem 7rem}
+h1,h2,p{margin:0}
+h1{font-size:1.5rem}
+button,input,.link{font:inherit;color:inherit;min-height:3rem;border-radius:.8rem;border:1px solid #8A827D;background:#fff;padding:.5rem 1rem}
+button,.link{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-weight:600;text-decoration:none}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.main{background:var(--coral);border-color:var(--coral)}
+#login{display:grid;gap:.75rem;max-width:24rem;margin:15vh auto 0}
+.error{margin:.75rem 0;color:var(--red);font-weight:600;text-align:center}
 .head{display:flex;justify-content:space-between;align-items:center;gap:1rem}
-.count{margin:1rem 0 1.5rem;font-size:1.3rem}
-.count b{font-size:3rem;line-height:1;margin-right:.2rem}
-.error{margin:.75rem 0;color:#9B2C2C;font-weight:600}
-li{padding:1.25rem;margin-bottom:1rem;background:#fff;border-radius:1.5rem;box-shadow:0 4px 20px -2px rgba(0,0,0,.05)}
+.count{margin-top:1rem;font-size:1.2rem}
+.count b{font-size:3.25rem;line-height:1.1;margin-right:.3rem}
+.late-note{color:var(--red);font-weight:600}
+.filters{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;margin:1.25rem 0 .75rem}
+.filters button{padding:.4rem;font-size:1rem;line-height:1.35;white-space:pre-line}
+[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+#search{width:100%;margin-bottom:1rem}
 ul{list-style:none;margin:0;padding:0}
-li h2{margin:0;font-size:1.3rem}
-time{color:#625B57}
-.contact{margin:.6rem 0;max-width:100%;text-align:left}
-.message{margin:.25rem 0 1rem;white-space:pre-wrap}
-.states{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+li{padding:1.25rem;margin-bottom:1rem;background:#fff;border:2px solid transparent;border-radius:1.5rem;box-shadow:0 4px 20px -2px rgba(0,0,0,.07)}
+li.late{border-color:var(--red)}
+.when{display:flex;justify-content:space-between;gap:1rem;color:var(--muted);font-size:1rem}
+.when strong{flex:none;color:var(--red)}
+li h2{font-size:1.35rem}
+.message{margin:.4rem 0 1rem;white-space:pre-wrap}
+.contact{font-weight:600;font-size:1.2rem}
+.reach{display:flex;flex-wrap:wrap;gap:.5rem;margin:.5rem 0 1rem}
+.states{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;padding-top:1rem;border-top:1px solid var(--line)}
 .states button{padding:.4rem}
-.states [aria-pressed=true]{background:#292524;color:#fff}
+details{margin-top:2rem;padding:.5rem 0;border-top:1px solid var(--line)}
+summary{min-height:3rem;display:flex;align-items:center;cursor:pointer;font-weight:600}
+summary::after{content:"+";margin-left:auto;font-size:1.5rem}
+details[open] summary::after{content:"−"}
+.chart{display:flex;align-items:flex-end;gap:3px;height:8rem;border-bottom:1px solid var(--ink)}
+.chart i{flex:1;background:var(--coral);border-radius:3px 3px 0 0}
+.axis{display:flex;justify-content:space-between;color:var(--muted);font-size:1rem}
+.hint{margin-top:.5rem;color:var(--muted);font-size:1rem}
+.toast{position:fixed;left:50%;bottom:1.25rem;transform:translateX(-50%);display:flex;align-items:center;gap:1rem;width:min(28rem,calc(100% - 2.5rem));padding:.6rem .6rem .6rem 1.25rem;border-radius:1rem;background:var(--ink);color:#fff}
+.toast span{flex:1}
+.toast button{background:none;border-color:#fff;color:#fff}
 </style>
 </head>
 <body>
@@ -41,17 +61,44 @@ time{color:#625B57}
   </form>
   <p class="error" id="error" role="alert" hidden></p>
   <section id="box" hidden>
-    <div class="head"><h1>문의함</h1><button type="button" id="reload">새로고침</button></div>
+    <div class="head"><h1>문의함</h1><div><button type="button" id="reload">새로고침</button> <button type="button" id="logout">나가기</button></div></div>
     <p class="count"><b id="count">0</b>새 문의</p>
+    <p class="late-note" id="late" hidden></p>
+    <div class="filters" id="filters" role="group" aria-label="상태별 보기"></div>
+    <input id="search" type="search" placeholder="이름, 연락처, 내용 찾기" aria-label="문의 찾기">
     <ul id="list"></ul>
-    <p id="empty" hidden>아직 들어온 문의가 없어요. 사이트의 문의 폼으로 시험 문의를 보내 보세요.</p>
+    <p id="empty" hidden></p>
+    <details>
+      <summary>최근 30일 문의 <span id="month"></span></summary>
+      <div class="chart" id="chart" role="img"></div>
+      <div class="axis"><span id="from"></span><span>오늘</span></div>
+    </details>
+    <details>
+      <summary>엑셀로 내려받기</summary>
+      <button type="button" id="csv">문의 전체 내려받기 (CSV)</button>
+      <p class="hint">개인정보가 들어 있어요. 보관에 주의하세요.</p>
+    </details>
   </section>
 </main>
+<div class="toast" id="toast" role="status" hidden><span id="toast-text"></span><button type="button" id="undo">되돌리기</button></div>
 <script>
 const $ = (id) => document.getElementById(id);
 const KEY = 'admin-password';
+const STATES = ['새 문의', '연락함', '완료'];
+const LATE = 48 * 3600 * 1000;
+let rows = [], filter = '새 문의', toastTimer;
+
 const el = (tag, text, cls) => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n; };
 const say = (text) => { $('error').textContent = text || ''; $('error').hidden = !text; };
+const isLate = (r) => r.status === '새 문의' && Date.now() - new Date(r.created_at) > LATE;
+const dayKey = (d) => new Date(d).toLocaleDateString('ko-KR');
+
+function signOut() {
+  sessionStorage.removeItem(KEY);
+  rows = []; $('list').replaceChildren(); $('search').value = ''; $('toast').hidden = true;
+  $('box').hidden = true; $('login').hidden = false;
+  $('password').value = ''; $('password').focus();
+}
 
 async function call(method, body) {
   let r, data;
@@ -60,11 +107,7 @@ async function call(method, body) {
     data = await r.json();
   } catch { say('연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.'); return null; }
   if (r.ok) { say(''); return data; }
-  if (r.status === 401) {
-    sessionStorage.removeItem(KEY);
-    $('box').hidden = true; $('login').hidden = false;
-    $('password').value = ''; $('password').focus();
-  }
+  if (r.status === 401) signOut();
   say(data.error);
   return null;
 }
@@ -72,35 +115,122 @@ async function call(method, body) {
 async function load() {
   const data = await call('GET');
   if (!data) return;
+  rows = data.rows;
   $('login').hidden = true; $('box').hidden = false; $('password').value = '';
-  $('count').textContent = data.rows.filter((r) => r.status === '새 문의').length;
-  $('empty').hidden = data.rows.length > 0;
-  $('list').replaceChildren(...data.rows.map(card));
+  render();
+}
+
+function render() {
+  const total = (s) => rows.filter((r) => s === '전체' || r.status === s).length;
+  $('count').textContent = total('새 문의');
+  const late = rows.filter(isLate).length;
+  $('late').hidden = !late;
+  $('late').textContent = `이틀 넘게 기다린 문의가 ${late}건 있어요.`;
+
+  $('filters').replaceChildren(...[...STATES, '전체'].map((s) => {
+    const b = el('button', `${s}\n${total(s)}`);
+    b.type = 'button';
+    b.setAttribute('aria-pressed', s === filter);
+    b.onclick = () => { filter = s; render(); };
+    return b;
+  }));
+
+  const word = $('search').value.trim().toLowerCase();
+  const digits = word.replace(/\D/g, '');
+  // 찾기는 상태와 상관없이 전체에서. 전화번호는 줄표 없이도 찾는다
+  const shown = rows.filter((r) => word
+    ? [r.name, r.contact, r.message].join(' ').toLowerCase().includes(word) || (digits.length > 3 && r.contact.replace(/\D/g, '').includes(digits))
+    : filter === '전체' || r.status === filter);
+  // 새 문의는 오래 기다린 분부터
+  if (!word && filter === '새 문의') shown.reverse();
+  $('list').replaceChildren(...shown.map(card));
+  $('empty').hidden = shown.length > 0;
+  $('empty').textContent = word ? '찾는 문의가 없어요. 다른 말로 찾아보세요.'
+    : !rows.length ? '아직 들어온 문의가 없어요.'
+    : filter === '새 문의' ? '새 문의를 모두 확인했어요.' : '이 상태의 문의가 없어요.';
+  chart();
 }
 
 function card(row) {
-  const li = el('li');
-  const contact = el('button', row.contact + ' 복사', 'contact');
-  contact.type = 'button';
-  contact.onclick = async () => {
-    try { await navigator.clipboard.writeText(row.contact); contact.textContent = row.contact + ' 복사했어요'; }
-    catch { contact.textContent = row.contact; getSelection().selectAllChildren(contact); }
+  const li = el('li', '', isLate(row) ? 'late' : '');
+  const when = el('div', '', 'when');
+  when.append(el('time', new Date(row.created_at).toLocaleString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short', hour: 'numeric', minute: '2-digit' })));
+  if (isLate(row)) when.append(el('strong', '답장이 늦었어요'));
+
+  const reach = el('div', '', 'reach');
+  const phone = row.contact.replace(/[^\d+]/g, '');
+  if (/^[\d\s()+.-]+$/.test(row.contact) && phone.length >= 8) {
+    for (const [label, scheme] of [['전화하기', 'tel:'], ['문자 보내기', 'sms:']]) {
+      const a = el('a', label, 'link');
+      a.href = scheme + phone;
+      reach.append(a);
+    }
+  }
+  const copy = el('button', '연락처 복사');
+  copy.type = 'button';
+  const contact = el('p', row.contact, 'contact');
+  copy.onclick = async () => {
+    try { await navigator.clipboard.writeText(row.contact); copy.textContent = '복사했어요'; }
+    catch { getSelection().selectAllChildren(contact); }
   };
+  reach.append(copy);
+
   const states = el('div', '', 'states');
-  for (const s of ['새 문의', '연락함', '완료']) {
+  for (const s of STATES) {
     const b = el('button', s);
     b.type = 'button';
     b.setAttribute('aria-pressed', row.status === s);
-    b.onclick = async () => { if (await call('PATCH', { id: row.id, status: s })) load(); };
+    b.onclick = () => { if (row.status !== s) move(row, s, true); };
     states.append(b);
   }
-  li.append(el('time', new Date(row.created_at).toLocaleString('ko-KR', { dateStyle: 'medium', timeStyle: 'short' })),
-    el('h2', row.name), contact, el('p', row.message || '적은 내용 없음', 'message'), states);
+  li.append(when, el('h2', row.name), el('p', row.message || '적은 내용 없음', 'message'), contact, reach, states);
   return li;
 }
 
+async function move(row, status, canUndo) {
+  const before = row.status;
+  if (!await call('PATCH', { id: row.id, status })) return;
+  row.status = status;
+  render();
+  clearTimeout(toastTimer);
+  $('toast').hidden = !canUndo;
+  if (!canUndo) return;
+  $('toast-text').textContent = `${row.name} 님을 ‘${status}’ 상태로 바꿨어요.`;
+  $('undo').onclick = () => move(row, before, false);
+  toastTimer = setTimeout(() => { $('toast').hidden = true; }, 8000);
+}
+
+function chart() {
+  const days = Array.from({ length: 30 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - 29 + i); return d; });
+  const counts = days.map((d) => rows.filter((r) => dayKey(r.created_at) === dayKey(d)).length);
+  const max = Math.max(1, ...counts), sum = counts.reduce((a, b) => a + b, 0);
+  $('month').textContent = `\u00a0${sum}건`;
+  $('from').textContent = days[0].toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' });
+  $('chart').setAttribute('aria-label', `최근 30일 동안 문의 ${sum}건, 하루 최대 ${Math.max(...counts)}건`);
+  $('chart').replaceChildren(...counts.map((n, i) => {
+    const bar = el('i');
+    bar.style.height = `${n / max * 100}%`;
+    bar.title = `${days[i].toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' })} ${n}건`;
+    return bar;
+  }));
+}
+
+$('csv').onclick = () => {
+  // 엑셀이 손님이 쓴 글을 수식으로 실행하지 않게 =, +, -, @ 앞에 '를 붙인다
+  const cell = (v) => { v = String(v ?? ''); if (/^[=+\-@\t\r]/.test(v)) v = `'${v}`; return `"${v.replace(/"/g, '""')}"`; };
+  const lines = [['날짜', '이름', '연락처', '운동 목표·고민', '상태'],
+    ...rows.map((r) => [new Date(r.created_at).toLocaleString('ko-KR'), r.name, r.contact, r.message, r.status])];
+  const a = el('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.map((l) => l.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+  a.download = `inquiries_${new Date().toLocaleDateString('sv-SE')}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
 $('login').onsubmit = (e) => { e.preventDefault(); sessionStorage.setItem(KEY, $('password').value); load(); };
 $('reload').onclick = load;
+$('logout').onclick = signOut;
+$('search').oninput = render;
 if (sessionStorage.getItem(KEY)) load();
 </script>
 </body>
